@@ -1,0 +1,351 @@
+# wiki-doc configuration — project-level overrides
+#
+# Copy this file to .claude/wiki-doc.config.yaml and edit the keys you want to
+# override. Keys you don't include fall back to skill defaults (where one exists)
+# or are asked at session start (REQUIRED keys with no default).
+#
+# Markings:
+#   # REQUIRED — must be supplied; agent asks at session start if absent
+#   # OPTIONAL — defaults to the value shown if absent
+#
+# Comments above each key explain what it controls and why a project might
+# override it. See SKILL.md for the protocol details.
+
+# =============================================================================
+# Paths
+# =============================================================================
+
+paths:
+  # OPTIONAL — directory for transient/operational artifacts (session reports,
+  # fix logs, dump files). Default mirrors common conventions.
+  handoff_dir: "handoff"
+
+  # OPTIONAL — directory for Level 2a / Level 2b index files.
+  indexes_dir: "indexes"
+
+  # OPTIONAL — directory for Level 3 docs.
+  docs_dir: "docs"
+
+  # OPTIONAL — directory for the AST extraction tool. Skill ships scripts/ast_index.py;
+  # project chooses where to install it.
+  tools_dir: "tools"
+
+  # OPTIONAL — directory for archived session reports (post-finalization).
+  # Date-suffixed files land here.
+  archive_dir: "handoff/archive"
+
+  # REQUIRED — Level 1 index path (relative to project root).
+  level1_index: "index.md"
+
+  # OPTIONAL — fix log path (used by edit-enabled doc-pass protocol, Section 8).
+  fixes_log_path: "handoff/fixes_log.md"
+
+  # OPTIONAL — active session report path. Overwritten each session per
+  # Section 13's finalization gate.
+  session_report: "handoff/session_report.md"
+
+  # OPTIONAL — gap log path (where deferred protocol expansions are filed
+  # per Section 18).
+  skill_gaps_log: "handoff/wikidoc_skill_gaps.md"
+
+
+# =============================================================================
+# Naming patterns
+# =============================================================================
+
+naming:
+  # OPTIONAL — pattern for per-module dead-code tracking files. `{module}` is
+  # the module's bare name (no extension).
+  deadcode_filename: "{module}_deadcode.md"
+
+  # OPTIONAL — pattern for per-module line-delta tracking files (Section 9).
+  line_deltas_filename: "{module}_line_deltas.md"
+
+  # OPTIONAL — bug filing pattern. Filed during doc passes when issues are
+  # surfaced; status banner managed per Section 8.
+  bug_filename: "{name}bug.md"
+
+  # OPTIONAL — session report suffix format for fallback "new file with suffix"
+  # mode. Strftime format string. Default produces session_report_20260501.md.
+  session_report_suffix_format: "%Y%m%d"
+
+
+# =============================================================================
+# Verification (Section 12)
+# =============================================================================
+
+verification:
+  # REQUIRED — list of pre-edit verification rules. These are the checks the
+  # agent runs before each individual edit decision (per-edit cadence).
+  # Free-form: each entry can be a rule name (the agent recognizes a built-in
+  # vocabulary) or a shell command template. Rule names recognized by default:
+  #   line_number_grep   — grep source for the function name; confirm line
+  #   call_chain_trace   — trace upstream callers
+  #   interface_check    — caller signatures match new function signature
+  #   ordering_check     — moved blocks still resolve dependencies
+  #   path_derivation    — sidecar paths handle new format/extension
+  #   scope_check        — global vs nonlocal correctness
+  pre_edit_rules:
+    - line_number_grep
+    - call_chain_trace
+    - interface_check
+    - ordering_check
+    - path_derivation
+    - scope_check
+
+  # REQUIRED — list of file-wide post-edit commands. Run once per cluster at
+  # the cluster seam (per-cluster cadence). Shell commands; `{file}` is the
+  # edited source file.
+  post_edit_commands:
+    - "python -m py_compile {file}"
+    # Add language- or framework-specific lint/test commands here.
+    # Examples:
+    #   - "ruff check {file}"
+    #   - "pytest tests/ -k <module>"
+    #   - "mypy --strict {file}"
+
+
+# =============================================================================
+# Cascade policy (Section 9)
+# =============================================================================
+
+cascade_policy:
+  # OPTIONAL — Last-edit footer behavior on cascade.
+  #   frozen      — "source read of lines X-Y" stays as historical snapshot.
+  #                 Lower maintenance; archaeology-friendly. Default.
+  #   auto_shift  — line range updates on every cascade. Higher navigation
+  #                 utility; high maintenance cost.
+  last_edit_range: "frozen"
+
+  # OPTIONAL — prefix used to mark historical anchors that should NOT shift.
+  # If absent, all anchors are treated as current and shift on cascade.
+  # Example: if your project tags historical anchors as
+  # `[[anchor:original-2026-04-25]]`, set:
+  #   frozen_anchor_prefix: "[[anchor:original-"
+  frozen_anchor_prefix: null
+
+  # OPTIONAL — how L3 prose line cites are handled.
+  #   status_quo  — manual grep + human review on demand. Default.
+  #   annotation  — line cites wrapped in parseable tags (e.g., [line:7711])
+  #                 that the AST tool can find and shift.
+  #   dropped     — no line cites in prose; rely on function-name + scope.
+  l3_line_cite_handling: "status_quo"
+
+  # OPTIONAL — annotation tag format if l3_line_cite_handling is "annotation".
+  # Use `{line}` as placeholder.
+  annotation_tag_format: "[line:{line}]"
+
+
+# =============================================================================
+# Source-internal metadata (Section 14)
+# =============================================================================
+
+metadata:
+  # OPTIONAL — name of the date constant in source files (e.g., `last_update`,
+  # `__date__`, `last_modified`). If null, no date bumping happens.
+  date_field_name: null  # e.g., "last_update" or "__date__"
+
+  # OPTIONAL — strftime format for the date constant.
+  date_format: "%Y%m%d"
+
+  # OPTIONAL — name of the version constant in source files (e.g., `version`,
+  # `__version__`). If null, no version bumping happens.
+  version_field_name: null  # e.g., "version" or "__version__"
+
+  # OPTIONAL — whether to bump version on doc-driven cleanup edits.
+  # Default false: salvage cleanups don't change behavior; reserve version
+  # bumps for feature deliveries.
+  bump_version_on_salvage: false
+
+
+# =============================================================================
+# Audit (Phase S-3)
+# =============================================================================
+
+audit:
+  # OPTIONAL — automatically run pre-documentation audit (`ast_index.py --audit`)
+  # at the end of Phase S-2 scaffold. If false, audit only runs on explicit
+  # human request.
+  run_after_s2: false
+
+  # OPTIONAL — path to write audit reports. `{module}` and `{date}` substitution
+  # supported.
+  report_path: "handoff/{module}_audit_{date}.md"
+
+
+# =============================================================================
+# Style (Section 6)
+# =============================================================================
+
+style:
+  # OPTIONAL — function-body line-count threshold above which the appendix-split
+  # rule (Section 6.6) recommends moving stage-by-stage detail to an appendix.
+  appendix_threshold_lines: 100
+
+  # OPTIONAL — minimum L3 entry line count (skip-resistance floor, Section 6.5).
+  # Floor is enforced by writing all minimum-fields template fields (with `—`
+  # for empty); this value is informational.
+  l3_minimum_floor_lines: 15
+
+
+# =============================================================================
+# Doc field labels (i18n)
+# =============================================================================
+
+# OPTIONAL — labels used in L3 entries. Override for non-English docs.
+# Skill instructions to the agent stay in English; only the rendered docs
+# use these labels.
+
+labels:
+  scope: "Scope"
+  arguments: "Arguments"
+  returns: "Returns"
+  description: "Description"
+  example: "Example"
+  upstream: "Upstream"
+  downstream: "Downstream"
+  dev_notes: "Dev notes"
+  last_edit: "Last edit"
+  # Variable-entry-specific
+  type: "Type"
+  owner: "Owner"
+  readers: "Readers"
+  writers: "Writers"
+  inter_module_flow: "Inter-module flow"
+  notes: "Notes"
+
+# Example: Traditional Chinese override
+# labels:
+#   scope: "範圍"
+#   arguments: "參數"
+#   returns: "回傳值"
+#   description: "說明"
+#   example: "範例"
+#   upstream: "上游呼叫者"
+#   downstream: "下游呼叫"
+#   dev_notes: "開發備註"
+#   last_edit: "最後編輯"
+#   type: "型別"
+#   owner: "擁有者"
+#   readers: "讀取者"
+#   writers: "寫入者"
+#   inter_module_flow: "跨模組資料流"
+#   notes: "備註"
+
+
+# =============================================================================
+# Sub-agent dispatch
+# =============================================================================
+
+subagent:
+  # OPTIONAL — whether to dispatch Reference Refresh discovery (R-1 steps 1-3,
+  # Section 10) to a sub-agent for context savings. Sub-agent is read-only;
+  # main agent applies updates after approval.
+  refresh_discovery: true
+
+  # OPTIONAL — whether to dispatch L3 search-by-heading lookups to sub-agents.
+  l3_search: true
+
+  # OPTIONAL — whether to dispatch cross-module call-chain tracing to sub-agents.
+  call_chain_trace: true
+
+
+# =============================================================================
+# Session report finalization gate (Section 13)
+# =============================================================================
+
+# =============================================================================
+# Version control integration (Section 17)
+# =============================================================================
+
+vcs:
+  # OPTIONAL — master toggle. When false, the skill makes no commits, no
+  # branches, no worktrees. All other vcs.* keys are ignored.
+  # Default false: opt-in only, since many projects manage VCS through a
+  # separate workflow.
+  enabled: false
+
+  # OPTIONAL — commit message format string. Substitution variables:
+  #   {module}        — affected module's bare name
+  #   {summary}       — one-line cluster summary, supplied by the agent
+  #   {fix_list}      — bullet list of fixes with line ranges
+  #   {delta}         — net source-line delta with sign
+  #   {verification}  — verification commands and outcome
+  #   {cluster_id}    — cluster identifier or descriptive name
+  commit_message_template: |
+    {module}: {summary}
+
+    {fix_list}
+    - Net source delta: {delta} lines
+
+    Verification: {verification}
+    Cluster: {cluster_id}
+
+  # OPTIONAL — branch strategy.
+  #   current         — commit to the currently-checked-out branch (default)
+  #   cluster_branch  — create a new branch per cluster (<module>-<cluster_id>)
+  #   worktree        — use git worktrees (see worktree commands below)
+  branch_strategy: "current"
+
+  # OPTIONAL — worktree create command, used when branch_strategy is "worktree".
+  # Substitution variables: {module}, {cluster_id}.
+  worktree_create_command: "git worktree add ../{module}-{cluster_id}-experiment HEAD"
+
+  # OPTIONAL — worktree remove command, used after worktree merge or revert.
+  worktree_remove_command: "git worktree remove ../{module}-{cluster_id}-experiment"
+
+
+# =============================================================================
+# Edit-enabled protocol — pre-approved fix categories (Section 17.5)
+# =============================================================================
+
+edit_protocol:
+  # OPTIONAL — list of fix categories the agent may apply without per-fix
+  # human approval. STRICT OPT-IN: empty list means standard Section 8
+  # protocol applies to every fix (per-fix human approval required).
+  #
+  # Recognized category names (skill-defined vocabulary; project picks subset):
+  #   zero_caller_dead_code     — Section 8 in-scope: zero callers, scope clear
+  #   rotted_comment_cleanup    — Stale comments referencing removed code
+  #   single_line_typo_fix      — Unambiguous typo or rename in a single line
+  #
+  # Pre-approved fixes still:
+  #   - run pre-edit verification (verification.pre_edit_rules)
+  #   - get logged in fixes_log.md
+  #   - get tagged [pre-approved] in the cluster summary
+  #   - face cluster-seam post-edit verification + bisect-rollback on failure
+  pre_approved_categories: []
+
+
+# =============================================================================
+# Session report finalization gate (Section 13)
+# =============================================================================
+
+session_report:
+  # OPTIONAL — categorical checks the agent runs before presenting the report.
+  # If you remove a check, the agent skips it. If you add one, the agent must
+  # know the check name (built-in vocabulary). Recognized names:
+  #   l3_status_complete       — all in-progress L3 entries reached `documented`
+  #   fixes_log_consistent     — every Mode B edit has a fixes_log entry
+  #   bug_files_have_status    — every <name>bug.md has a Status banner
+  #   index_cascade_match      — L1/L2a/L2b match current source
+  #   checkpoint_marker        — if mid-cluster, checkpoint at L2a top
+  #   forward_pointer          — next-session pointer noted
+  #   todo_markers_resolved    — resolved TODOs removed from text
+  self_check:
+    - l3_status_complete
+    - fixes_log_consistent
+    - bug_files_have_status
+    - index_cascade_match
+    - checkpoint_marker
+    - forward_pointer
+    - todo_markers_resolved
+
+  # OPTIONAL — default behavior when self-check passes and human says "go".
+  # Options: overwrite | concat | new_file_with_suffix
+  default_action: "overwrite"
+
+
+# =============================================================================
+# End of template
+# =============================================================================

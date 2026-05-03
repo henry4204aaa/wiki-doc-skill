@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software in academic work, please cite it as below."
+title: wiki-doc-skill
+abstract: >
+  A 3-level documentation protocol for LLM-assisted codebases. Builds and maintains
+  a structured knowledge base (module index, function index, function docs) that
+  LLM agents can navigate with minimal context loading and that updates bottom-up
+  from source code as it evolves. Supports doc-only and edit-enabled passes, with
+  a defined suggest-approve-apply-verify-log protocol for source fixes surfaced
+  during documentation.
+type: software
+authors:
+  - given-names: Henry
+    family-names: Tseng
+    email: henry4204aaa@gmail.com
+    orcid: "https://orcid.org/0000-0003-2508-774X"
+    alias: henry4204aaa
+version: 1.0.0
+date-released: 2026-05-03
+url: "https://github.com/henry4204aaa/wiki-doc-skill"
+repository-code: "https://github.com/henry4204aaa/wiki-doc-skill"
+license: MIT
+keywords:
+  - documentation
+  - llm
+  - agentic-coding
+  - codebase-knowledge-base
+  - anthropic-skills
+  - ast
+  - python
+  - wiki

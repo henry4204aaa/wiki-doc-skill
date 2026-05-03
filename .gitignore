@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+.directory
+
+# IDE / editors
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# Local config overrides — projects using wiki-doc may have a private config
+# alongside the canonical one
+.claude/wiki-doc.config.local.yaml
+.env
+.env.local
+
+# Pre-publish backup folder — kept in working tree during transition,
+# moved to git tags in subsequent versions
+v0.2_backup/
+
+# Drafts / outlines / work-in-progress notes (not for the public repo)
+SKILL_outline.md
+*_draft.md
+*_wip.md
